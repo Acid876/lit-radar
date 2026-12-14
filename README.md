@@ -172,8 +172,8 @@
    - 缺少的字段会跳过；你仍可手动改
 5. 在 **B. 推送与 API** 区域选好：
    - 每次推几篇、回溯天数
-   - 推送星期 / 时间（给后面定时用）
-   - AI 服务商、API Base、Model
+   - AI 摘要方式与 Model（及 API Base，若选 OpenAI 兼容）
+   - AI 摘要 / Server酱 / EasyScholar 开关
 6. 点 **生成 config.json** → 再点 **下载**
 7. 保存为文件名 **`config.json`**（名字不要改）
 
@@ -184,7 +184,6 @@
 ```json
 {
   "field": "你的中文主题",
-  "field_en": "Your English topic",
   "include": ["keyword1", "keyword2", "keyword3", "keyword4", "keyword5", "keyword6"],
   "boost": ["optional"],
   "exclude": ["optional"]
@@ -273,7 +272,7 @@
 https://api.github.com/repos/你的用户名/你的仓库名/actions/workflows/digest.yml/dispatches
 ```
 
-   - **Schedule**：按你在配置页选的星期/时间；**Timezone** 建议选 `Asia/Shanghai`
+   - **Schedule**：自行选择每周几、几点（与配置页无关）；**Timezone** 建议 `Asia/Shanghai`
 
 4. **展开 Advanced**（必做，否则默认 GET 无法触发），按下面设置：
    - **Request method**：改为 **POST**（不要用默认 GET）
