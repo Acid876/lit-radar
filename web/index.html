@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Lit Radar</title>
+  <link rel="stylesheet" href="./assets/styles.css" />
+  <style>
+    .hero-steps{display:grid;gap:12px;margin:16px 0 8px;color:#44403c;line-height:1.5}
+    .prompt-box{background:#1c1917;color:#e7e5e4;border-radius:14px;padding:14px;white-space:pre-wrap;font-size:12px;max-height:180px;overflow:auto}
+    .lab{display:inline-flex;align-items:center;gap:8px}
+    .tip{width:20px;height:20px;border-radius:50%;border:1px solid rgba(28,25,23,.18);background:rgba(255,255,255,.85);color:#44403c;font-size:12px;line-height:18px;padding:0;cursor:pointer}
+    .tip:hover{background:#0f766e;color:#ecfdf5;border-color:#0f766e}
+    .count{font-size:12px;color:#57534e}
+    .runtime{margin-top:26px;padding-top:18px;border-top:1px dashed rgba(28,25,23,.14)}
+    .paste-hint{font-size:12px;color:#57534e;margin-top:-8px;margin-bottom:8px}
+    #floatTip{position:fixed;z-index:9999;max-width:260px;padding:8px 10px;border-radius:8px;background:#1c1917;color:#f5f5f4;font-size:12px;line-height:1.4;box-shadow:0 8px 24px rgba(0,0,0,.18);pointer-events:none;opacity:0;transform:translateY(4px);transition:opacity .12s ease;white-space:normal}
+    #floatTip.show{opacity:1;transform:translateY(0)}
+  </style>
+</head>
+<body>
+  <div id="floatTip" role="tooltip"></div>
+  <main class="wrap">
+    <header class="hero">
+      <h1 class="brand">Lit Radar</h1>
+      <p class="lead">先让 AI 帮你写研究关键词，再在本页选推送频次与 API，最后下载 config.json。</p>
+      <div class="hero-steps">
+        <div>1. 填写研究方向（<=200字）并复制提示词</div>
+        <div>2. 交给任意 AI，把返回的 JSON 粘回来（自动识别并填入）</div>
+        <div>3. 在本页调整篇数/时间/API，下载配置</div>
+        <div>4. 用模板仓库一键生成你自己的 GitHub 副本并部署</div>
+      </div>
+    </header>
+    <div class="layout">
+      <section class="panel">
+        <h2 class="section-title">A. 研究内容（可用 AI 生成）</h2>
+        <div class="field"><label class="lab">你的研究方向 <button type="button" class="tip" data-tip="用自然语言描述你做什么，200字以内。" aria-label="help">?</button></label><textarea id="userDesc" maxlength="200" placeholder="例：我关注原核生物抗病毒防御系统的组成、分布与共现"></textarea><div class="count" id="descCount">0/200</div></div>
+        <div class="field"><label>提示词预览</label><pre class="prompt-box" id="promptPreview"></pre></div>
+        <div class="actions"><button class="btn-main" id="btnCopyPrompt" type="button">复制提示词</button></div>
+        <div class="field" style="margin-top:20px"><label class="lab">粘贴 AI 返回的 JSON <button type="button" class="tip" data-tip="粘贴后自动识别并写入下方研究字段；缺省字段会跳过。" aria-label="help">?</button></label><textarea id="aiPaste" placeholder='{ "field": "...", "include": [] }'></textarea></div>
+        <p class="paste-hint" id="pasteStatus">粘贴合法 JSON 后会自动填入下方字段</p>
+        <div class="runtime research-box">
+          <h2 class="section-title">研究字段预览（可改）</h2>
+          <div class="field"><label class="lab">中文主题 <button type="button" class="tip" data-tip="中文研究主题，会写入 digest 与 AI 提示。" aria-label="help">?</button></label><input id="field" value="" placeholder="粘贴 JSON 后自动填写" /></div>
+          <div class="field"><label class="lab">英文主题 <button type="button" class="tip" data-tip="英文主题说明（可选）。" aria-label="help">?</button></label><input id="fieldEn" value="" placeholder="optional" /></div>
+          <div class="field"><label class="lab">include <button type="button" class="tip" data-tip="英文核心词，决定文章是否过线。" aria-label="help">?</button></label><textarea id="includeKeywords" placeholder="one keyword per line"></textarea></div>
+          <div class="grid-2"><div class="field"><label class="lab">boost <button type="button" class="tip" data-tip="英文加分词（可选）。" aria-label="help">?</button></label><textarea id="boostKeywords" placeholder="optional"></textarea></div><div class="field"><label class="lab">exclude <button type="button" class="tip" data-tip="英文排除词（可选）。" aria-label="help">?</button></label><textarea id="excludeKeywords" placeholder="optional"></textarea></div></div>
+        </div>
+        <div class="runtime">
+          <h2 class="section-title">B. 推送与 API（页面直接填）</h2>
+          <div class="grid-2"><div class="field"><label class="lab">每次推送篇数 <button type="button" class="tip" data-tip="每次最多推送几篇文章。" aria-label="help">?</button></label><input id="finalCount" type="number" min="1" max="20" value="5" /></div><div class="field"><label class="lab">回溯天数 <button type="button" class="tip" data-tip="只看近多少天内发表的文献。" aria-label="help">?</button></label><input id="lookbackDays" type="number" min="7" max="180" value="30" /></div></div>
+          <div class="field"><label class="lab">每源拉取上限 <button type="button" class="tip" data-tip="每个数据源最多拉取多少条候选。" aria-label="help">?</button></label><input id="perSourceLimit" type="number" min="5" max="50" value="15" /></div>
+          <div class="field"><label class="lab">优先期刊 <button type="button" class="tip" data-tip="这些期刊会在打分时加分（可选）。" aria-label="help">?</button></label><textarea id="priorityJournals">Nature
+Science
+Cell
+mBio</textarea></div>
+          <div class="grid-2"><div class="field"><label class="lab">推送星期 <button type="button" class="tip" data-tip="外部定时器建议在哪一天触发。" aria-label="help">?</button></label><select id="pushWeekday"><option value="monday" selected>周一</option><option value="tuesday">周二</option><option value="wednesday">周三</option><option value="thursday">周四</option><option value="friday">周五</option><option value="saturday">周六</option><option value="sunday">周日</option></select></div><div class="field"><label class="lab">推送时间 <button type="button" class="tip" data-tip="上海时间。配合外部 cron 使用。" aria-label="help">?</button></label><input id="pushTime" type="time" value="07:00" /></div></div>
+          <div class="field"><label class="lab">微信标题前缀 <button type="button" class="tip" data-tip="微信推送标题前缀。" aria-label="help">?</button></label><input id="titlePrefix" value="LitRadar" /></div>
+          <div class="field"><label class="lab">AI 服务商预设 <button type="button" class="tip" data-tip="常用 AI 服务商预设，可改为自定义。" aria-label="help">?</button></label><select id="providerPreset"><option value="openai">OpenAI</option><option value="deepseek">DeepSeek</option><option value="custom">自定义</option></select></div>
+          <div class="field"><label class="lab">API Base <button type="button" class="tip" data-tip="OpenAI 兼容接口地址，通常以 /v1 结尾。" aria-label="help">?</button></label><input id="apiBase" value="https://api.openai.com/v1" /></div>
+          <div class="field"><label class="lab">Model <button type="button" class="tip" data-tip="要调用的模型名，需对你的 API Key 可用。" aria-label="help">?</button></label><input id="model" value="gpt-4o-mini" /></div>
+          <div class="checks"><label><input id="aiEnabled" type="checkbox" checked /> AI 摘要 <button type="button" class="tip" data-tip="是否用 AI 生成中文摘要。" aria-label="help">?</button></label> <label><input id="wechatEnabled" type="checkbox" checked /> Server酱 <button type="button" class="tip" data-tip="是否通过 Server酱推到微信。" aria-label="help">?</button></label></div>
+          <div class="actions"><button class="btn-main" id="btnGenerate" type="button">生成 config.json</button> <button class="btn-ghost" id="btnCopy" type="button">复制 JSON</button> <button class="btn-ghost" id="btnDownload" type="button">下载</button></div>
+        </div>
+      </section>
+      <aside class="aside-sticky">
+        <section class="panel">
+          <h2 class="section-title">部署（4 步）</h2>
+          <ol class="steps" id="stepsOut"></ol>
+          <button class="btn-ghost" id="btnCopySteps" type="button">复制步骤</button>
+          <p class="hint" style="margin-top:14px;color:#57534e">请用模板仓库一键生成你自己的副本；不要多人共用同一个 Secrets。</p>
+        </section>
+        <section class="panel">
+          <h2 class="section-title">config.json</h2>
+          <pre class="codebox" id="configOut"></pre>
+        </section>
+        <div class="note">Secrets：AI_API_KEY、SERVERCHAN_SENDKEY</div>
+      </aside>
+    </div>
+  </main>
+  <script src="./assets/app.js"></script>
+</body>
+</html>
