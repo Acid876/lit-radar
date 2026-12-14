@@ -120,8 +120,9 @@ def push_wechat(selected: list, digest_path: Path, cfg: dict) -> bool:
             or (w.get("token") or "")
         ).strip()
         if not token:
-            print("[warn] PUSHPLUS_TOKEN missing; skip WeChat", file=sys.stderr)
-            return False
+            raise RuntimeError(
+                "wechat.enabled=true but PUSHPLUS_TOKEN (or configured token_env) is missing"
+            )
         resp = _post_json(
             "https://www.pushplus.plus/send",
             {
@@ -134,7 +135,9 @@ def push_wechat(selected: list, digest_path: Path, cfg: dict) -> bool:
         code = resp.get("code")
         ok = code == 200 or str(code) == "200"
         print(f"[wechat] pushplus code={code} msg={resp.get('msg')}", file=sys.stderr)
-        return bool(ok)
+        if not ok:
+            raise RuntimeError(f"pushplus push failed: code={code} msg={resp.get('msg')}")
+        return True
 
     if provider in ("serverchan", "server_chan", "sct"):
         key = (
@@ -142,14 +145,18 @@ def push_wechat(selected: list, digest_path: Path, cfg: dict) -> bool:
             or (w.get("sendkey") or w.get("token") or "")
         ).strip()
         if not key:
-            print("[warn] SERVERCHAN_SENDKEY missing; skip WeChat", file=sys.stderr)
-            return False
+            raise RuntimeError(
+                "wechat.enabled=true but SERVERCHAN_SENDKEY (or configured token_env) is missing"
+            )
         url = f"https://sctapi.ftqq.com/{key}.send"
         resp = _post_form(url, {"title": title[:100], "desp": content})
         code = resp.get("code")
         ok = code == 0 or str(code) == "0"
         print(f"[wechat] serverchan code={code} msg={resp.get('message') or resp.get('msg')}", file=sys.stderr)
-        return bool(ok)
+        if not ok:
+            raise RuntimeError(
+                f"Server酱 push failed: code={code} msg={resp.get('message') or resp.get('msg')}"
+            )
+        return True
 
-    print(f"[warn] unknown wechat provider: {provider}", file=sys.stderr)
-    return False
+    raise RuntimeError(f"unknown wechat provider: {provider}")

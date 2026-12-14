@@ -624,9 +624,9 @@ def fetch_easyscholar_rank(journal: str, cfg: dict, cache: dict) -> dict:
         or (es.get("secret_key") or "")
     ).strip()
     if not key:
-        print("[warn] EASYSCHOLAR_SECRET_KEY missing; journal rank = N/A", file=sys.stderr)
-        cache[j0] = empty
-        return empty
+        raise RuntimeError(
+            "easyscholar.enabled=true but EASYSCHOLAR_SECRET_KEY (or configured secret_key_env) is missing"
+        )
     mail = cfg.get("openalex_mailto", "literature-push@local.invalid")
     best = dict(empty)
     for name in journal_name_variants(j0):
@@ -840,19 +840,17 @@ def fill_zh(selected, cfg):
         key_env = ai.get("api_key_env") or "AI_API_KEY"
         key = (os.environ.get(key_env) or (ai.get("api_key") or "")).strip()
         if not key:
-            print(f"[warn] {key_env} missing; skip AI", file=sys.stderr)
-            return selected
-        try:
-            from summarize_api import summarize_papers
+            raise RuntimeError(
+                f"ai.enabled=true but {key_env} is missing in GitHub Secrets / environment"
+            )
+        from summarize_api import summarize_papers
 
-            zh_list = summarize_papers(selected, field=field, cfg=ai, api_key=key)
-        except Exception as e:
-            print(f"[warn] AI summarize failed: {e}", file=sys.stderr)
-            return selected
+        zh_list = summarize_papers(selected, field=field, cfg=ai, api_key=key)
     elif provider in ("cursor_sdk", "cursor"):
-        if not os.environ.get("CURSOR_API_KEY"):
-            print("[warn] CURSOR_API_KEY missing; skip AI", file=sys.stderr)
-            return selected
+        if not (os.environ.get("CURSOR_API_KEY") or "").strip():
+            raise RuntimeError(
+                "ai.enabled=true (cursor_sdk) but CURSOR_API_KEY is missing in GitHub Secrets / environment"
+            )
         tmp = ROOT / ".tmp"
         tmp.mkdir(exist_ok=True)
         inp, outp = tmp / "ai_in.json", tmp / "ai_out.json"
@@ -875,17 +873,12 @@ def fill_zh(selected, cfg):
         inp.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
         node = ai.get("node") or "node"
         script = ROOT / (ai.get("script") or "summarize.mjs")
-        try:
-            subprocess.run([node, str(script), str(inp), str(outp)], check=True, cwd=str(ROOT))
-        except Exception as e:
-            print(f"[warn] AI summarize failed: {e}", file=sys.stderr)
-            return selected
+        subprocess.run([node, str(script), str(inp), str(outp)], check=True, cwd=str(ROOT))
         if not outp.exists():
-            return selected
+            raise RuntimeError(f"AI summarize produced no output: {outp}")
         zh_list = json.loads(outp.read_text(encoding="utf-8")).get("zh_list") or []
     else:
-        print(f"[warn] unknown ai.provider: {provider}", file=sys.stderr)
-        return selected
+        raise RuntimeError(f"unknown ai.provider: {provider}")
 
     for i, p in enumerate(selected):
         if i >= len(zh_list):
@@ -1083,10 +1076,7 @@ def run(cfg_path, lookback=None, count=None):
     seen_items = remember_selected(seen_items, selected)
     save_seen(spath, seen_items)
     print(f"[ok] seen_saved n={len(seen_items)}", file=sys.stderr)
-    try:
-        push_wechat(selected, path, cfg)
-    except Exception as e:
-        print(f"[warn] wechat push failed: {e}", file=sys.stderr)
+    push_wechat(selected, path, cfg)
     if errors:
         print("[warn] " + " | ".join(errors), file=sys.stderr)
     return path
