@@ -364,7 +364,7 @@ A：会尽量避免。已推过的记录在 `output/seen.json`，默认 90 天�
 - Digest 文件示例：[examples/Digest-example-output.md](./examples/Digest-example-output.md)
 - 微信推送界面示例：
 
-![Server酱微信推送示例](./examples/server-weixin.jpg)
+<img src="./examples/server-weixin.jpg" alt="Server酱微信推送示例" width="50%" />
 
 ---
 
