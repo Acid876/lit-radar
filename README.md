@@ -11,9 +11,38 @@
 
 本说明是部署流程，按顺序做一般可以在 20–30 分钟内跑通第一次。
 
+
+## 目录
+
+- [费用说明](#费用说明)
+- [1. 你需要准备什么](#1-你需要准备什么)
+  - [必需](#必需)
+  - [可选](#可选)
+- [2. AI 摘要：两种方式（二选一）](#2-ai-摘要两种方式二选一)
+  - [方式 A：Cursor 会员（`CURSOR_API_KEY`）](#方式-acursor-会员cursor_api_key)
+  - [方式 B：OpenAI 兼容（`AI_API_KEY`，推荐 DeepSeek）](#方式-bopenai-兼容ai_api_key推荐-deepseek)
+    - [B1. DeepSeek（常用、单价较低）](#b1-deepseek常用单价较低)
+    - [B2. OpenAI](#b2-openai)
+- [3. 怎么拿 Server酱 SendKey（推微信）](#3-怎么拿-server酱-sendkey推微信)
+- [4. 怎么拿 EasyScholar Key（可选）](#4-怎么拿-easyscholar-key可选)
+- [5. 使用流程](#5-使用流程)
+  - [步骤 0：拿到你自己的仓库副本](#步骤-0拿到你自己的仓库副本)
+  - [步骤 1：用配置页生成 `config.json`](#步骤-1用配置页生成-configjson)
+    - [AI 返回的 JSON 长什么样？](#ai-返回的-json-长什么样)
+  - [步骤 2：把 `config.json` 上传到你的仓库](#步骤-2把-configjson-上传到你的仓库)
+  - [步骤 3：在 GitHub 里新增 Secrets](#步骤-3在-github-里新增-secrets)
+  - [步骤 4：手动运行一次（验证流程是否成功）](#步骤-4手动运行一次验证流程是否成功)
+  - [步骤 5：配置每周自动跑](#步骤-5配置每周自动跑)
+    - [5.1 先准备 GitHub Token](#51-先准备-github-token)
+    - [5.2 在 cron-job.org 创建任务](#52-在-cron-joborg-创建任务)
+- [6. 常见问题](#6-常见问题)
+- [7. 输出在哪里](#7-输出在哪里)
+  - [示例输出](#示例输出)
+- [8. 快速清单](#8-快速清单)
+
 ---
 
-## 费用说明（请先读）
+## 费用说明
 
 
 | 项目 | 是否免费 | 说明 |
@@ -137,7 +166,7 @@
 
 ---
 
-## 5. 使用流程（逐步）
+## 5. 使用流程
 
 ### 步骤 0：拿到你自己的仓库副本
 
@@ -324,9 +353,18 @@ A：会尽量避免。已推过的记录在 `output/seen.json`，默认 90 天�
 
 ## 7. 输出在哪里
 
+每次成功运行后，仓库里会出现：
+
 - `output/Digest-YYYY-MM-DD.md`：当次摘要
-- `output/seen.json`：已推送记录
-- 微信：Server酱推送的消息
+- `output/seen.json`：已推送记录（用于减少重复推送）
+- 微信：Server酱推送的消息（若已开启）
+
+### 示例输出
+
+- Digest 文件示例：[examples/Digest-example-output.md](./examples/Digest-example-output.md)
+- 微信推送界面示例：
+
+![Server酱微信推送示例](./examples/server-weixin.jpg)
 
 ---
 
