@@ -24,7 +24,7 @@
 | GitHub Actions | 有免费额度 | 个人仓库周更一次通常在免费额度内 |
 | Server酱 Turbo | 有免费额度 | 注册即为免费会员，**每天最多 5 条**；周更 1 次足够 |
 | EasyScholar 开放接口 | 目前免费 | 官方说明向所有用户免费开放（以官网为准） |
-| **AI API**（DeepSeek / OpenAI 等） | **通常按量计费** | 摘要生成会消耗 token；DeepSeek 等服务单价较低，个人周更成本通常很低，但**不等于永久全免费** |
+| **AI 摘要** | 视方式 | Cursor SDK：走 Cursor 会员/用量；OpenAI 兼容：DeepSeek/OpenAI 等**通常按量计费**（个人周更通常很低） |
 
 ---
 
@@ -35,7 +35,7 @@
 | 准备项 | 用来做什么 | 怎么拿 |
 | --- | --- | --- |
 | **GitHub 账号** | 存代码、自动跑任务、保存每次推送结果 | 打开 [https://github.com](https://github.com) 注册/登录 |
-| **AI API Key** | 生成中文摘要 | 见下方「怎么拿 AI API Key」 |
+| **AI 摘要 Key（二选一）** | 生成中文摘要 | **Cursor 会员**：`CURSOR_API_KEY`；**其他人**：`AI_API_KEY`（DeepSeek/OpenAI 等）。见下文第 2 节 |
 | **Server酱 SendKey** | 把摘要推到你的微信 | 见下方「怎么拿 Server酱 SendKey」 |
 | **一个现代浏览器** | 打开配置页面 | Chrome / Edge / Firefox 均可 |
 | **cron-job.org 账号** | 定时自动触发 GitHub Actions | 见下方步骤 5；**必须配置**，否则只能手动点跑 |
@@ -52,28 +52,61 @@
 
 ---
 
-## 2. 怎么拿 AI API Key（两选一，推荐 DeepSeek）
+## 2. AI 摘要：两种方式（二选一）
 
-本工具需要 **OpenAI 兼容** 接口（OpenAI、DeepSeek、以及大多数国内中转/兼容服务都可）。
+配置页 **AI 摘要方式** 有两项，**不要混用 Secrets 名称**：
 
-### 方案 A：DeepSeek（常用、单价较低）
+| 配置页选项 | `config.json` 中 `ai.provider` | GitHub Secret 名称 | 适用谁 |
+| --- | --- | --- | --- |
+| **Cursor 会员（CURSOR_API_KEY）** | `cursor_sdk` | **`CURSOR_API_KEY`** | 有 Cursor 会员，愿意用 Cursor SDK 做摘要 |
+| **OpenAI 兼容（DeepSeek / OpenAI 等）** | `openai_compatible` | **`AI_API_KEY`** | 没有 Cursor，或更想用 DeepSeek/OpenAI 等 |
+
+> 两种方式只需配**其中一个** AI Secret。`SERVERCHAN_SENDKEY` 仍必需（若开启微信推送）。
+
+---
+
+### 方式 A：Cursor 会员（`CURSOR_API_KEY`）
+
+1. 打开 [https://cursor.com/dashboard](https://cursor.com/dashboard) 并登录（需有 Cursor 会员）
+2. 进入 **Integrations** / **API Keys**（若菜单变更，以仚表盘实际入口为准；旧版也可能在 Cloud Agents 相关页）
+3. 创建 **User API Key**，复制密钥（只显示一次）
+4. 在本地配置页：
+   - **AI 摘要方式** 选 **Cursor 会员（CURSOR_API_KEY）**
+   - Cursor Model 默认 `composer-2.5`（可改）
+5. GitHub Secrets 添加：
+   - Name：**`CURSOR_API_KEY`**
+   - Secret：刚复制的密钥
+
+> 说明：这里用的是 Cursor SDK（仓库内 `summarize.mjs` + `@cursor/sdk`），与 OpenAI 兼容接口是**不同通道**。不要把 `CURSOR_API_KEY` 填进 `AI_API_KEY`，也不要反着填。
+
+---
+
+### 方式 B：OpenAI 兼容（`AI_API_KEY`，推荐 DeepSeek）
+
+#### B1. DeepSeek（常用、单价较低）
 
 1. 打开 [https://platform.deepseek.com](https://platform.deepseek.com) 并登录
 2. 左侧进入 **API keys**（或「API 密钥」）
-3. 点 **Create API Key** / **创建**，复制一串以 `sk-` 开头的密钥
-4. 在配置页里选 **DeepSeek** 预设（或手动填）：
+3. 点 **Create API Key** / **创建**，复制以 `sk-` 开头的密钥
+4. 配置页：
+   - **AI 摘要方式** 选 **OpenAI 兼容**
+   - 服务商预设选 **DeepSeek**
    - API Base：`https://api.deepseek.com/v1`
    - Model：`deepseek-chat`
+5. GitHub Secrets：
+   - Name：**`AI_API_KEY`**
+   - Secret：该 `sk-...` 密钥
 
-### 方案 B：OpenAI
+#### B2. OpenAI
 
 1. 打开 [https://platform.openai.com/api-keys](https://platform.openai.com/api-keys) 并登录
 2. 点 **Create new secret key**，复制密钥
-3. 配置页预设可选 **OpenAI**：
+3. 配置页选 OpenAI 兼容 + OpenAI 预设：
    - API Base：`https://api.openai.com/v1`
    - Model：例如 `gpt-4o-mini`
+4. Secrets 名称同样是 **`AI_API_KEY`**
 
-> 若你用的是其他兼容服务，只需把官方给的 **Base URL**（通常以 `/v1` 结尾）和 **模型名** 填进配置页即可。
+> 其他兼容服务：填官方 Base URL（通常以 `/v1` 结尾）与模型名即可，Secret 仍为 `AI_API_KEY`。
 
 ---
 
@@ -99,7 +132,7 @@
 5. 在你的 GitHub 仓库添加 Secret：
    - Name：`EASYSCHOLAR_SECRET_KEY`
    - Secret：刚复制的密钥
-6. 若要真正启用：在 `config.json` 里把 `easyscholar.enabled` 改为 `true`（默认为 `false`）后重新上传
+6. 在配置页 **B 区** 勾选 **EasyScholar**（与 Server酱并列），再生成并上传 `config.json`（不用手动改 JSON）
 
 > 官方文档说明：该接口通过密钥鉴权，目前向所有用户免费开放（以官网最新说明为准）。
 
@@ -180,16 +213,16 @@
 2. 点上方 **Settings**
 3. 左侧 **Secrets and variables** → **Actions**
 4. 点 **New repository secret**
-5. 依次添加（名称必须一致，区分大小写）：
+5. 按你在配置页选的 AI 方式添加（名称必须一致，区分大小写）：
 
-| Name（名称） | Secret（值） |
-| --- | --- |
-| `AI_API_KEY` | 你的 AI API Key（如 `sk-...`） |
-| `SERVERCHAN_SENDKEY` | 你的 Server酱 SendKey |
+| 场景 | Name（名称） | Secret（值） |
+| --- | --- | --- |
+| 选了 OpenAI 兼容 | **`AI_API_KEY`** | DeepSeek/OpenAI 等的 Key（如 `sk-...`） |
+| 选了 Cursor 会员 | **`CURSOR_API_KEY`** | Cursor Dashboard 创建的 User API Key |
+| 微信推送（建议开） | **`SERVERCHAN_SENDKEY`** | Server酱 SendKey |
+| 配置页勾选了 EasyScholar | **`EASYSCHOLAR_SECRET_KEY`** | EasyScholar SecretKey |
 
-6. （可选）若要用 EasyScholar，再加：
-   - Name：`EASYSCHOLAR_SECRET_KEY`
-   - Secret：你的 EasyScholar SecretKey
+> AI 两种 Key **不要互相填错名称**。一般只需其中一个 AI Secret。
 
 每次点 **Add secret** 保存。添加后只能更新/删除，**不能再看到密钥全文**，属正常。
 
@@ -267,11 +300,14 @@ https://api.github.com/repos/你的用户名/你的仓库名/actions/workflows/d
 
 ## 6. 常见问题
 
+**Q：我是 Cursor 会员，用哪个 Secret？**  
+A：配置页选 **Cursor 会员**，Secrets 填 **`CURSOR_API_KEY`**（Dashboard → Integrations / API Keys）。不要填到 `AI_API_KEY`。若不想用 Cursor SDK，也可改选 OpenAI 兼容并改用 `AI_API_KEY`。
+
 **Q：cron-job.org 可以不配吗？**  
 A：**不可以**（若你要定时自动推送）。GitHub Actions 自带定时基本不可用，仓库内只能手动 Run。不配外部定时就只能靠自己每次手点，无法达到本工具的定时推送目的。
 
 **Q：必须上传 EasyScholar Key 吗？**  
-A：不必。默认关闭；只影响期刊区间等级展示，不影响检索与微信推送。
+A：不必。配置页默认不勾选；只影响期刊区间等级展示。若要开启：页面勾选 EasyScholar + Secrets 添加 `EASYSCHOLAR_SECRET_KEY`。
 
 **Q：为什么页面布局乱、样式丢了？**  
 A：多半是只下了 `index.html`。请下载整个 `web` 文件夹（含 `assets/`）再打开。
@@ -303,6 +339,6 @@ A：会尽量避免。已推过的记录在 `output/seen.json`，默认 90 天�
 1. Use this template 得到自己的仓库
 2. **Download ZIP** → 打开本地 `web/index.html`（勿只下单文件）→ 复制提示词 → AI 生成 JSON → 粘贴 → 下载 `config.json`
 3. 上传 `config.json` 到仓库根目录
-4. Settings → Secrets and variables → Actions 添加 `AI_API_KEY`、`SERVERCHAN_SENDKEY`
+4. Settings → Secrets：按页面选项添 `AI_API_KEY` 或 `CURSOR_API_KEY`，以及 `SERVERCHAN_SENDKEY`（EasyScholar 则加 `EASYSCHOLAR_SECRET_KEY`）
 5. Actions → Run workflow 验证（手动跑通）
 6. **必须**：cron-job.org 展开 **Advanced**，配 POST + Headers + Body，实现定时自动触发

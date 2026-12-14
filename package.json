@@ -1,0 +1,13 @@
+{
+  "name": "lit-radar-public",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Lit Radar: literature digest with optional Cursor SDK or OpenAI-compatible summarizer",
+  "scripts": {
+    "summarize": "node summarize.mjs"
+  },
+  "dependencies": {
+    "@cursor/sdk": "^1.6.0"
+  }
+}
