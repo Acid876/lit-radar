@@ -1,6 +1,6 @@
 # Lit Radar
 
-面向科研人员的文献雷达：按你的研究方向自动抓取多源新文献，用关键词打分筛出相关论文，再用你自己的 AI API 生成中文摘要，并通过 Server酱推到微信。
+面向科研人员的文献雷达：按研究方向自动抓取多源新文献，用关键词打分筛出相关论文，再用 AI API 生成中文摘要，并通过 Server酱推到微信。
 
 **优势**
 
@@ -15,7 +15,6 @@
 
 ## 费用说明（请先读）
 
-**不是「所有 API 都永久全免费」**，但个人每周推几篇的成本通常很低：
 
 | 项目 | 是否免费 | 说明 |
 | --- | --- | --- |
@@ -132,7 +131,7 @@
 5. 在你的 GitHub 仓库添加 Secret：
    - Name：`EASYSCHOLAR_SECRET_KEY`
    - Secret：刚复制的密钥
-6. 在配置页 **B 区** 勾选 **EasyScholar**（与 Server酱并列），再生成并上传 `config.json`（不用手动改 JSON）
+6. 在配置页 **B 区** 勾选 **EasyScholar**，再生成并上传 `config.json`（不用手动改 JSON）
 
 > 官方文档说明：该接口通过密钥鉴权，目前向所有用户免费开放（以官网最新说明为准）。
 
@@ -198,11 +197,9 @@
 
 1. 打开你的 GitHub 仓库首页
 2. 点 **Add file** → **Upload files**
-3. 把刚下载的 `config.json` 拖进去
+3. 把刚下载的 `config.json` 拖进去，若已有旧的同名文件会自动覆盖
 4. 确保它位于**仓库根目录**（和 `run_push.py` 同一层），不要放进 `web/` 或 `output/`
 5. 点 Commit changes
-
-若仓库里已有旧的 `config.json`：点开该文件 → 右上钢笔图标编辑/替换内容，或删除后重新上传。
 
 ---
 
@@ -227,7 +224,7 @@
 
 ---
 
-### 步骤 4：手动跑第一次（验证）
+### 步骤 4：手动运行一次（验证流程是否成功）
 
 1. 仓库页面点 **Actions**
 2. 左侧选中 workflow：**lit-radar-digest**（名字以仓库为准）
@@ -243,9 +240,9 @@
 
 ---
 
-### 步骤 5：配置每周自动跑（cron-job.org，必须）
+### 步骤 5：配置每周自动跑
 
-本步为**必须步骤**。GitHub Actions 的自带定时（`schedule`）在实际中基本不可用；仓库内只能手动点 **Run workflow**。若不配外部定时，就无法实现「定时推微信」这一核心目的。
+本步为**必须步骤**。GitHub Actions 的自带定时（`schedule`）在测试中基本不可用；仓库内只能手动点 **Run workflow**。若不配外部定时，就无法实现「定时推微信」这一核心目的。
 
 请用 [cron-job.org](https://cron-job.org)（或任意可发 POST 的定时器）触发 `workflow_dispatch`。
 
@@ -260,7 +257,7 @@
 
 也可用 classic token，私有仓库需包含 `repo`，并勾选 `workflow`。
 
-#### 5.2 在 cron-job.org 创建任务（需要 Advanced）
+#### 5.2 在 cron-job.org 创建任务
 
 1. 打开 [https://cron-job.org](https://cron-job.org) 注册并登录
 2. 点 **Create cronjob**
