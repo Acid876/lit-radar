@@ -112,56 +112,59 @@
 
 ## 3. 怎么拿 AI 摘要 Key（二选一）
 
-| 配置页选项 | `ai.provider` | 必填 Secret |
-| --- | --- | --- |
-| Cursor 会员 | `cursor_sdk` | **`CURSOR_API_KEY`** |
-| OpenAI 兼容 | `openai_compatible` | **`AI_API_KEY`** |
+本节只负责**获取**密钥。拿到后请先**私下妥善暂存**（备忘录 / 本地记事本等，不要发到公开聊天、不要提交进仓库），并记住后面要填写的 **Secret 名称**。如何写进 GitHub，见第 6 节「步骤 3」。
 
-### 方式 A：Cursor 会员（`CURSOR_API_KEY`）
+| 你选的方式 | 后面要填的 Secret 名称 |
+| --- | --- |
+| Cursor 会员 | **`CURSOR_API_KEY`** |
+| OpenAI 兼容（DeepSeek / OpenAI 等） | **`AI_API_KEY`** |
+
+两种名称不要混用；一般只需准备其中一个。
+
+### 方式 A：Cursor 会员（对应名称 `CURSOR_API_KEY`）
 
 1. 打开 https://cursor.com/dashboard 并登录
 2. 左侧点 **API Keys**
 3. 创建密钥并复制（只显示一次）
-4. 配置页选 **Cursor 会员**；Model 默认 `composer-2.5`
-5. 在 `lit-radar-private` Secrets 添加 `CURSOR_API_KEY`
+4. 暂存该密钥，标注名称：`CURSOR_API_KEY`
 
-不要与 `AI_API_KEY` 混用。
+配置页稍后选 **Cursor 会员**；Model 默认 `composer-2.5` 可改。
 
-### 方式 B：OpenAI 兼容（`AI_API_KEY`，推荐 DeepSeek）
+### 方式 B：OpenAI 兼容（对应名称 `AI_API_KEY`，推荐 DeepSeek）
 
 #### DeepSeek
 
 1. https://platform.deepseek.com 登录
 2. 左侧 **API keys**，创建并复制 `sk-...`
-3. 配置页：OpenAI 兼容 + DeepSeek；Base `https://api.deepseek.com/v1`；Model `deepseek-chat`
-4. Secrets：`AI_API_KEY`
+3. 暂存该密钥，标注名称：`AI_API_KEY`
+4. 配置页稍后选：OpenAI 兼容 + DeepSeek；Base `https://api.deepseek.com/v1`；Model `deepseek-chat`
 
 #### OpenAI
 
 1. https://platform.openai.com/api-keys
-2. 创建密钥
-3. Base `https://api.openai.com/v1`，Model 如 `gpt-4o-mini`
-4. Secrets：`AI_API_KEY`
+2. 创建密钥并复制
+3. 暂存该密钥，标注名称：`AI_API_KEY`
+4. 配置页稍后用：Base `https://api.openai.com/v1`，Model 如 `gpt-4o-mini`
 
 ---
 
 ## 4. 怎么拿 Server酱 SendKey
 
-若配置页勾选了 **Server酱**，本 Key **必须**写入 Secrets，否则运行**失败**。
+若你打算在配置页勾选 **Server酱**，需要先拿到 SendKey。拿到后**私下暂存**，标注名称：`SERVERCHAN_SENDKEY`（写入 GitHub 的方法见第 6 节「步骤 3」）。勾选了却没配这个 Secret，运行会**失败**。
 
 1. https://sct.ftqq.com 微信扫码登录
-2. **SendKey** 页复制 `SCT...`
-3. 在 `lit-radar-private` 添加 `SERVERCHAN_SENDKEY`
+2. 进入 **SendKey** 页，复制以 `SCT` 开头的密钥
+3. 暂存，标注名称：`SERVERCHAN_SENDKEY`
 
 ---
 
 ## 5. 怎么拿 EasyScholar Key（可选）
 
-仅当配置页勾选 EasyScholar 时需要；勾选后 Secret **必须有**，否则运行**失败**。
+仅当你打算在配置页勾选 **EasyScholar** 时才需要。拿到后**私下暂存**，标注名称：`EASYSCHOLAR_SECRET_KEY`（写入 GitHub 见第 6 节「步骤 3」）。勾选了却没配，运行会**失败**。
 
 1. https://www.easyscholar.cc 登录
 2. 用户名 → 开放接口 → 复制 SecretKey
-3. 在 `lit-radar-private` 添加 `EASYSCHOLAR_SECRET_KEY`
+3. 暂存，标注名称：`EASYSCHOLAR_SECRET_KEY`
 
 ---
 
