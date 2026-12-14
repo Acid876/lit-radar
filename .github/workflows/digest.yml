@@ -1,0 +1,39 @@
+name: lit-radar-digest
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  digest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Run digest
+        env:
+          AI_API_KEY: ${{ secrets.AI_API_KEY }}
+          SERVERCHAN_SENDKEY: ${{ secrets.SERVERCHAN_SENDKEY }}
+          EASYSCHOLAR_SECRET_KEY: ${{ secrets.EASYSCHOLAR_SECRET_KEY }}
+          DIGEST_OUT_DIR: output
+        run: python run_push.py
+
+      - name: Commit output
+        run: |
+          mkdir -p output
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f output
+          if git diff --staged --quiet; then
+            echo "No output changes"
+          else
+            git commit -m "chore: update literature digest"
+            git push
+          fi
