@@ -27,13 +27,11 @@ var PRESETS = {
   custom: { api_base: "", model: "" }
 };
 
-// Only research-related fields are requested from external AI.
 var AI_PROMPT =
   "\u4f60\u662f\u79d1\u7814\u52a9\u624b\u3002\u7528\u6237\u4f1a\u63cf\u8ff0\u81ea\u5df1\u7684\u7814\u7a76\u65b9\u5411\uff08<=200\u5b57\uff09\u3002\n" +
   "\u8bf7\u53ea\u8f93\u51fa\u4e00\u4e2a JSON\uff08\u4e0d\u8981 Markdown\u6807\u9898\u3001\u4e0d\u8981\u89e3\u91ca\uff09\uff0c\u4e14\u53ea\u5305\u542b\u4ee5\u4e0b\u5b57\u6bb5\uff1a\n" +
   "{\n" +
   '  "field": "\u4e2d\u6587\u7814\u7a76\u4e3b\u9898",\n' +
-  '  "field_en": "English topic",\n' +
   '  "include": ["english keyword 1", "english keyword 2"],\n' +
   '  "boost": ["optional english boost"],\n' +
   '  "exclude": ["optional english exclude"]\n' +
@@ -41,7 +39,7 @@ var AI_PROMPT =
   "\u8981\u6c42\uff1a\n" +
   "1) include/boost/exclude \u5fc5\u987b\u662f\u82f1\u6587\u77ed\u8bed\uff08\u7528\u4e8e\u6587\u732e\u68c0\u7d22\u5339\u914d\uff09\n" +
   "2) include \u81f3\u5c11 6 \u4e2a\uff0c\u7d27\u6263\u7528\u6237\u9886\u57df\uff0c\u907f\u514d\u8fc7\u5bbd\n" +
-  "3) \u4e0d\u8981\u8f93\u51fa final_count / lookback_days / api_base / model \u7b49\u8fd0\u884c\u53c2\u6570\n" +
+  "3) \u4e0d\u8981\u8f93\u51fa\u8fd0\u884c\u53c2\u6570\uff08\u7bc7\u6570\u3001API\u3001\u5b9a\u65f6\u7b49\uff09\n" +
   "4) \u7528\u6237\u63cf\u8ff0\uff1a";
 
 function applyPreset() {
@@ -52,8 +50,7 @@ function applyPreset() {
 }
 
 function buildAiConfig() {
-  var mode = val("aiMode") || "openai_compatible";
-  if (mode === "cursor_sdk") {
+  if ((val("aiMode") || "") === "cursor_sdk") {
     return {
       enabled: checked("aiEnabled"),
       provider: "cursor_sdk",
@@ -72,31 +69,46 @@ function buildAiConfig() {
   };
 }
 
-function syncAiModeUI() {
-  var mode = val("aiMode") || "openai_compatible";
-  var isCursor = mode === "cursor_sdk";
+function secretsNeeded() {
+  var parts = [];
+  if (checked("aiEnabled")) {
+    parts.push((val("aiMode") || "") === "cursor_sdk" ? "CURSOR_API_KEY" : "AI_API_KEY");
+  }
+  if (checked("wechatEnabled")) parts.push("SERVERCHAN_SENDKEY");
+  if (checked("easyScholarEnabled")) parts.push("EASYSCHOLAR_SECRET_KEY");
+  return parts;
+}
+
+function syncUiHints() {
+  var isCursor = (val("aiMode") || "") === "cursor_sdk";
   var openaiBox = document.getElementById("openaiFields");
   var cursorBox = document.getElementById("cursorFields");
-  var hint = document.getElementById("aiSecretHint");
   if (openaiBox) openaiBox.style.display = isCursor ? "none" : "";
   if (cursorBox) cursorBox.style.display = isCursor ? "" : "none";
+
+  var needed = secretsNeeded();
+  var hint = document.getElementById("aiSecretHint");
   if (hint) {
-    hint.textContent = isCursor
-      ? "Secrets \u9700\u8981\uff1aCURSOR_API_KEY"
-      : "Secrets \u9700\u8981\uff1aAI_API_KEY";
+    hint.textContent = needed.length
+      ? ("\u672c\u914d\u7f6e\u9700\u8981\u7684 Secrets\uff1a" + needed.join("\u3001"))
+      : "\u5f53\u524d\u672a\u5f00\u542f AI/\u5fae\u4fe1/EasyScholar\uff0c\u53ef\u4e0d\u586b AI \u7c7b Secrets";
+  }
+  var note = document.getElementById("secretsNote");
+  if (note) {
+    note.textContent = needed.length
+      ? ("GitHub Secrets\uff1a" + needed.join("\u3001") + "\uff08\u8be6\u89c1 README\uff09")
+      : "GitHub Secrets\uff1a\u89c1 README\uff08\u5f53\u524d\u65e0\u5fc5\u586b AI/Server\u9171/EasyScholar\uff09";
   }
 }
 
 function buildConfig() {
   var include = splitLines(val("includeKeywords"));
-  var count = Math.max(1, Math.min(20, parseInt(val("finalCount"), 10) || 5));
-  var lookback = Math.max(7, Math.min(180, parseInt(val("lookbackDays"), 10) || 30));
   return {
-    research_profile: { field: val("field").trim(), field_en: val("fieldEn").trim() },
+    research_profile: { field: val("field").trim() },
     search: {
-      lookback_days: lookback,
+      lookback_days: Math.max(7, Math.min(180, parseInt(val("lookbackDays"), 10) || 30)),
       candidate_pool_size: 40,
-      final_selection_count: count,
+      final_selection_count: Math.max(1, Math.min(20, parseInt(val("finalCount"), 10) || 5)),
       sources: ["openalex", "pubmed", "europe_pmc", "crossref", "biorxiv_medrxiv", "semantic_scholar"],
       per_source_limit: Math.max(5, Math.min(50, parseInt(val("perSourceLimit"), 10) || 15))
     },
@@ -128,15 +140,9 @@ function buildConfig() {
       secret_key_env: "EASYSCHOLAR_SECRET_KEY",
       min_interval_sec: 0.55,
       fields: ["sciif5", "sciUp"]
-    },
-    _wizard: {
-      push_weekday: val("pushWeekday"),
-      push_time_local: val("pushTime") || "07:00",
-      timezone: "Asia/Shanghai"
     }
   };
 }
-
 
 function extractJson(text) {
   if (!text) return null;
@@ -164,13 +170,8 @@ function hasOwn(obj, key) {
 function applyAiProfile(obj) {
   if (!obj || typeof obj !== "object") return false;
   var filled = 0;
-  // Only write keys that exist in the pasted JSON.
   if (hasOwn(obj, "field") && obj.field != null && String(obj.field).trim()) {
     setVal("field", obj.field);
-    filled += 1;
-  }
-  if (hasOwn(obj, "field_en") && obj.field_en != null && String(obj.field_en).trim()) {
-    setVal("fieldEn", obj.field_en);
     filled += 1;
   }
   if (hasOwn(obj, "include") && obj.include != null) {
@@ -203,6 +204,7 @@ function generate() {
     alert("\u8bf7\u586b\u5199 include \u5173\u952e\u8bcd");
     return null;
   }
+  syncUiHints();
   return render(buildConfig());
 }
 
@@ -272,7 +274,10 @@ document.getElementById("aiPaste").addEventListener("paste", function () {
   setTimeout(tryAutoFillFromPaste, 0);
 });
 
-document.getElementById("aiMode").addEventListener("change", syncAiModeUI);
+["aiMode", "aiEnabled", "wechatEnabled", "easyScholarEnabled"].forEach(function (id) {
+  var el = document.getElementById(id);
+  if (el) el.addEventListener("change", syncUiHints);
+});
 document.getElementById("providerPreset").addEventListener("change", applyPreset);
 document.getElementById("userDesc").addEventListener("input", updateDescCount);
 document.getElementById("btnGenerate").addEventListener("click", generate);
@@ -324,6 +329,6 @@ document.querySelectorAll("[data-tip]").forEach(function (btn) {
 document.getElementById("promptPreview").textContent =
   AI_PROMPT + "\uff08\u5728\u6b64\u8865\u5145\u4f60\u7684\u7814\u7a76\u65b9\u5411\uff09";
 applyPreset();
-syncAiModeUI();
+syncUiHints();
 updateDescCount();
 render(buildConfig());
