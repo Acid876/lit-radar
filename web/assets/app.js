@@ -51,6 +51,42 @@ function applyPreset() {
   if (p.model) setVal("model", p.model);
 }
 
+function buildAiConfig() {
+  var mode = val("aiMode") || "openai_compatible";
+  if (mode === "cursor_sdk") {
+    return {
+      enabled: checked("aiEnabled"),
+      provider: "cursor_sdk",
+      model: val("cursorModel").trim() || "composer-2.5",
+      script: "summarize.mjs",
+      max_chars: 200
+    };
+  }
+  return {
+    enabled: checked("aiEnabled"),
+    provider: "openai_compatible",
+    api_base: val("apiBase").trim() || "https://api.openai.com/v1",
+    api_key_env: "AI_API_KEY",
+    model: val("model").trim() || "gpt-4o-mini",
+    max_chars: 200
+  };
+}
+
+function syncAiModeUI() {
+  var mode = val("aiMode") || "openai_compatible";
+  var isCursor = mode === "cursor_sdk";
+  var openaiBox = document.getElementById("openaiFields");
+  var cursorBox = document.getElementById("cursorFields");
+  var hint = document.getElementById("aiSecretHint");
+  if (openaiBox) openaiBox.style.display = isCursor ? "none" : "";
+  if (cursorBox) cursorBox.style.display = isCursor ? "" : "none";
+  if (hint) {
+    hint.textContent = isCursor
+      ? "Secrets \u9700\u8981\uff1aCURSOR_API_KEY"
+      : "Secrets \u9700\u8981\uff1aAI_API_KEY";
+  }
+}
+
 function buildConfig() {
   var include = splitLines(val("includeKeywords"));
   var count = Math.max(1, Math.min(20, parseInt(val("finalCount"), 10) || 5));
@@ -70,14 +106,7 @@ function buildConfig() {
       exclude: splitLines(val("excludeKeywords"))
     },
     modality: { fulltext_confirm: false, mag_terms: [], raw_terms: [] },
-    ai: {
-      enabled: checked("aiEnabled"),
-      provider: "openai_compatible",
-      api_base: val("apiBase").trim() || "https://api.openai.com/v1",
-      api_key_env: "AI_API_KEY",
-      model: val("model").trim() || "gpt-4o-mini",
-      max_chars: 200
-    },
+    ai: buildAiConfig(),
     priority_journals: splitLines(val("priorityJournals")),
     priority_authors: [],
     delivery: {
@@ -95,7 +124,7 @@ function buildConfig() {
     ncbi_email: "lit-radar@local.invalid",
     ncbi_tool: "lit_radar_public",
     easyscholar: {
-      enabled: false,
+      enabled: checked("easyScholarEnabled"),
       secret_key_env: "EASYSCHOLAR_SECRET_KEY",
       min_interval_sec: 0.55,
       fields: ["sciif5", "sciUp"]
@@ -108,29 +137,6 @@ function buildConfig() {
   };
 }
 
-function weekdayLabel(id) {
-  var map = {
-    monday: "\u5468\u4e00",
-    tuesday: "\u5468\u4e8c",
-    wednesday: "\u5468\u4e09",
-    thursday: "\u5468\u56db",
-    friday: "\u5468\u4e94",
-    saturday: "\u5468\u516d",
-    sunday: "\u5468\u65e5"
-  };
-  return map[id] || id;
-}
-
-function buildSteps(cfg) {
-  var day = weekdayLabel(cfg._wizard.push_weekday);
-  var time = cfg._wizard.push_time_local;
-  return [
-    "\u5728 GitHub \u7528 Use this template / Fork \u751f\u6210\u4f60\u81ea\u5df1\u7684\u4ed3\u5e93\u526f\u672c",
-    "\u4e0b\u8f7d\u672c\u9875 config.json\uff0c\u4e0a\u4f20\u5230\u4ed3\u5e93\u6839\u76ee\u5f55\uff08\u8986\u76d6\uff09",
-    "Secrets \u586b\u5199 AI_API_KEY \u4e0e SERVERCHAN_SENDKEY",
-    "\u7528 cron-job.org \u5728" + day + " " + time + "\uff08\u4e0a\u6d77\uff09POST \u89e6\u53d1 workflow_dispatch\uff0c\u6216 Actions \u624b\u52a8 Run \u9a8c\u8bc1"
-  ];
-}
 
 function extractJson(text) {
   if (!text) return null;
@@ -185,9 +191,6 @@ function applyAiProfile(obj) {
 function render(cfg) {
   var text = JSON.stringify(cfg, null, 2);
   document.getElementById("configOut").textContent = text;
-  document.getElementById("stepsOut").innerHTML = buildSteps(cfg)
-    .map(function (s) { return "<li>" + s + "</li>"; })
-    .join("");
   return text;
 }
 
@@ -269,6 +272,7 @@ document.getElementById("aiPaste").addEventListener("paste", function () {
   setTimeout(tryAutoFillFromPaste, 0);
 });
 
+document.getElementById("aiMode").addEventListener("change", syncAiModeUI);
 document.getElementById("providerPreset").addEventListener("change", applyPreset);
 document.getElementById("userDesc").addEventListener("input", updateDescCount);
 document.getElementById("btnGenerate").addEventListener("click", generate);
@@ -279,15 +283,6 @@ document.getElementById("btnCopy").addEventListener("click", function () {
 document.getElementById("btnDownload").addEventListener("click", function () {
   var t = generate();
   if (t) downloadText("config.json", t);
-});
-document.getElementById("btnCopySteps").addEventListener("click", function () {
-  var cfg = buildConfig();
-  render(cfg);
-  copyText(
-    buildSteps(cfg)
-      .map(function (x, i) { return (i + 1) + ". " + x; })
-      .join("\n")
-  );
 });
 
 var floatTip = document.getElementById("floatTip");
@@ -329,5 +324,6 @@ document.querySelectorAll("[data-tip]").forEach(function (btn) {
 document.getElementById("promptPreview").textContent =
   AI_PROMPT + "\uff08\u5728\u6b64\u8865\u5145\u4f60\u7684\u7814\u7a76\u65b9\u5411\uff09";
 applyPreset();
+syncAiModeUI();
 updateDescCount();
 render(buildConfig());
