@@ -56,20 +56,22 @@ Cell
 mBio</textarea></div>
           <div class="grid-2"><div class="field"><label class="lab">推送星期 <button type="button" class="tip" data-tip="外部定时器建议在哪一天触发。" aria-label="help">?</button></label><select id="pushWeekday"><option value="monday" selected>周一</option><option value="tuesday">周二</option><option value="wednesday">周三</option><option value="thursday">周四</option><option value="friday">周五</option><option value="saturday">周六</option><option value="sunday">周日</option></select></div><div class="field"><label class="lab">推送时间 <button type="button" class="tip" data-tip="上海时间。配合外部 cron 使用。" aria-label="help">?</button></label><input id="pushTime" type="time" value="07:00" /></div></div>
           <div class="field"><label class="lab">微信标题前缀 <button type="button" class="tip" data-tip="微信推送标题前缀。" aria-label="help">?</button></label><input id="titlePrefix" value="LitRadar" /></div>
-          <div class="field"><label class="lab">AI 服务商预设 <button type="button" class="tip" data-tip="常用 AI 服务商预设，可改为自定义。" aria-label="help">?</button></label><select id="providerPreset"><option value="openai">OpenAI</option><option value="deepseek">DeepSeek</option><option value="custom">自定义</option></select></div>
-          <div class="field"><label class="lab">API Base <button type="button" class="tip" data-tip="OpenAI 兼容接口地址，通常以 /v1 结尾。" aria-label="help">?</button></label><input id="apiBase" value="https://api.openai.com/v1" /></div>
-          <div class="field"><label class="lab">Model <button type="button" class="tip" data-tip="要调用的模型名，需对你的 API Key 可用。" aria-label="help">?</button></label><input id="model" value="gpt-4o-mini" /></div>
-          <div class="checks"><label><input id="aiEnabled" type="checkbox" checked /> AI 摘要 <button type="button" class="tip" data-tip="是否用 AI 生成中文摘要。" aria-label="help">?</button></label> <label><input id="wechatEnabled" type="checkbox" checked /> Server酱 <button type="button" class="tip" data-tip="是否通过 Server酱推到微信。" aria-label="help">?</button></label></div>
+          <div class="field"><label class="lab">AI 摘要方式 <button type="button" class="tip" data-tip="Cursor 会员选 Cursor SDK；其他人选 OpenAI 兼容（DeepSeek 等）。两者 Secrets 名称不同。" aria-label="help">?</button></label><select id="aiMode"><option value="openai_compatible" selected>OpenAI 兼容（DeepSeek / OpenAI 等）</option><option value="cursor_sdk">Cursor 会员（CURSOR_API_KEY）</option></select></div>
+          <p class="paste-hint" id="aiSecretHint">Secrets 需要：AI_API_KEY</p>
+          <div id="openaiFields">
+            <div class="field"><label class="lab">AI 服务商预设 <button type="button" class="tip" data-tip="常用 AI 服务商预设，可改为自定义。" aria-label="help">?</button></label><select id="providerPreset"><option value="openai">OpenAI</option><option value="deepseek">DeepSeek</option><option value="custom">自定义</option></select></div>
+            <div class="field"><label class="lab">API Base <button type="button" class="tip" data-tip="OpenAI 兼容接口地址，通常以 /v1 结尾。" aria-label="help">?</button></label><input id="apiBase" value="https://api.openai.com/v1" /></div>
+            <div class="field"><label class="lab">Model <button type="button" class="tip" data-tip="要调用的模型名，需对你的 API Key 可用。" aria-label="help">?</button></label><input id="model" value="gpt-4o-mini" /></div>
+          </div>
+          <div id="cursorFields" style="display:none">
+            <div class="field"><label class="lab">Cursor Model <button type="button" class="tip" data-tip="Cursor SDK 模型 ID，默认 composer-2.5。" aria-label="help">?</button></label><input id="cursorModel" value="composer-2.5" /></div>
+            <p class="paste-hint">请在 GitHub Secrets 添加 CURSOR_API_KEY（从 Cursor Dashboard → Integrations / API Keys 创建）。</p>
+          </div>
+          <div class="checks"><label><input id="aiEnabled" type="checkbox" checked /> AI 摘要 <button type="button" class="tip" data-tip="是否用 AI 生成中文摘要。" aria-label="help">?</button></label> <label><input id="wechatEnabled" type="checkbox" checked /> Server酱 <button type="button" class="tip" data-tip="是否通过 Server酱推到微信。" aria-label="help">?</button></label> <label><input id="easyScholarEnabled" type="checkbox" /> EasyScholar <button type="button" class="tip" data-tip="是否查询期刊区间/等级；需配 EASYSCHOLAR_SECRET_KEY。" aria-label="help">?</button></label></div>
           <div class="actions"><button class="btn-main" id="btnGenerate" type="button">生成 config.json</button> <button class="btn-ghost" id="btnCopy" type="button">复制 JSON</button> <button class="btn-ghost" id="btnDownload" type="button">下载</button></div>
         </div>
       </section>
       <aside class="aside-sticky">
-        <section class="panel">
-          <h2 class="section-title">部署（4 步）</h2>
-          <ol class="steps" id="stepsOut"></ol>
-          <button class="btn-ghost" id="btnCopySteps" type="button">复制步骤</button>
-          <p class="hint" style="margin-top:14px;color:#57534e">请用模板仓库一键生成你自己的副本；不要多人共用同一个 Secrets。</p>
-        </section>
         <section class="panel">
           <h2 class="section-title">config.json</h2>
           <pre class="codebox" id="configOut"></pre>
