@@ -1,0 +1,99 @@
+{
+  "research_profile": {
+    "field": "原核生物抗病毒防御系统",
+    "field_en": "Prokaryotic antiviral defense systems"
+  },
+  "search": {
+    "lookback_days": 30,
+    "candidate_pool_size": 40,
+    "final_selection_count": 5,
+    "sources": [
+      "openalex",
+      "pubmed",
+      "europe_pmc",
+      "crossref",
+      "biorxiv_medrxiv",
+      "semantic_scholar"
+    ],
+    "per_source_limit": 15
+  },
+  "defense_keywords": {
+    "include": [
+      "prokaryotic defense system",
+      "antiphage defense",
+      "bacterial immune system",
+      "defense island",
+      "abortive infection",
+      "anti-defense",
+      "anti-CRISPR",
+      "DefenseFinder",
+      "PADLOC",
+      "CRISPR-Cas"
+    ],
+    "boost": [
+      "co-occurrence",
+      "mutual exclusivity",
+      "habitat",
+      "archaea"
+    ],
+    "exclude": [
+      "gene therapy",
+      "prime editing",
+      "CAR-T",
+      "clinical trial CRISPR"
+    ]
+  },
+  "modality": {
+    "fulltext_confirm": false,
+    "mag_terms": [
+      "metagenome-assembled genome",
+      "metagenome assembled genome",
+      "genome catalogue",
+      "genome catalog"
+    ],
+    "raw_terms": [
+      "shotgun metagenome",
+      "gene catalog"
+    ]
+  },
+  "ai": {
+    "enabled": true,
+    "provider": "openai_compatible",
+    "api_base": "https://api.openai.com/v1",
+    "api_key_env": "AI_API_KEY",
+    "model": "gpt-4o-mini",
+    "max_chars": 200
+  },
+  "priority_journals": [
+    "Nature",
+    "Science",
+    "Cell",
+    "Nature Microbiology",
+    "Cell Host & Microbe",
+    "mBio"
+  ],
+  "priority_authors": [],
+  "delivery": {
+    "repo_output": "output",
+    "seen_file": "seen.json",
+    "seen_expire_days": 90,
+    "wechat": {
+      "enabled": true,
+      "provider": "serverchan",
+      "token_env": "SERVERCHAN_SENDKEY",
+      "title_prefix": "LitRadar"
+    }
+  },
+  "openalex_mailto": "lit-radar@local.invalid",
+  "ncbi_email": "lit-radar@local.invalid",
+  "ncbi_tool": "lit_radar_public",
+  "easyscholar": {
+    "enabled": false,
+    "secret_key_env": "EASYSCHOLAR_SECRET_KEY",
+    "min_interval_sec": 0.55,
+    "fields": [
+      "sciif5",
+      "sciUp"
+    ]
+  }
+}
