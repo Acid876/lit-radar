@@ -61,7 +61,7 @@
 
 ### 1. 拥有一个 GitHub 账号
 
-没有账号先到 https://github.com 注册。后续建仓、Actions、存结果都依赖它。
+在 https://github.com 注册。后续建仓、Actions、存结果都需要。
 
 ### 2. 建立自己的仓库（示例名：lit-radar-private）
 
